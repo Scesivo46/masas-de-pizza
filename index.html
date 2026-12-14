@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Masas de pizza</title>
+<meta name="claude:search" content="App móvil para preparar masa de pizza napolitana en casa. Calcula los ingredientes según el tamaño de la bandeja o pizza, guía el montaje de la masa paso a paso, planifica el reposo y explica cómo hornear con una placa de acero. Incluye un generador aleatorio de pizzas napolitanas con sus ingredientes e ilustración. Colores tomate, harina y albahaca.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Figtree:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f1ec,#120b09);--ink:light-dark(#241410,#fbefe8);--mut:light-dark(#7b665d,#bba39a);
+--red:#d22b1d;--red2:#a81b10;--redk:light-dark(#b8200f,#ff7a63);--basil:light-dark(#2e7d38,#74cf7d);
+--card:light-dark(#ffffff,#1f1411);--line:light-dark(#efe4db,#33231e);--soft:light-dark(#fbe7e1,#341611);
+--steel:#2c2d33;--shadow:light-dark(0 1px 2px rgba(60,20,10,.06),0 0 0 transparent),light-dark(0 8px 24px rgba(60,20,10,.07),0 0 0 transparent)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px));-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+h2{font-size:clamp(26px,7vw,36px)}h3{font-size:19px;margin-bottom:10px}
+p{margin:0}
+header{background:var(--red);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 20px 34px;position:relative;
+ background-image:radial-gradient(circle at 85% -10%,rgba(255,255,255,.18) 0 90px,transparent 91px),radial-gradient(circle at 105% 60%,rgba(0,0,0,.08) 0 70px,transparent 71px)}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:22px;background:var(--bg);border-radius:22px 22px 0 0}
+.brand{display:flex;align-items:center;gap:10px;font-family:"Alfa Slab One",serif;font-size:18px;opacity:.95}
+.brand svg{width:30px;height:30px}
+header h1{font-size:clamp(32px,9vw,46px);margin-top:16px}
+header p{opacity:.9;margin-top:6px;font-size:15px;max-width:34ch}
+main{max-width:720px;margin:0 auto;padding:0 16px}
+section{display:none}section.on{display:block;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.card{background:var(--card);border-radius:22px;padding:18px;margin:14px 0;box-shadow:var(--shadow);border:1px solid var(--line)}
+.mut{color:var(--mut);font-size:14px}
+.kick{font-size:13px;font-weight:700;color:var(--mut)}
+label{display:block;font-weight:700;font-size:13px;color:var(--mut);margin-bottom:5px}
+input,select{font:inherit;font-size:17px;font-weight:600;width:100%;min-height:50px;padding:8px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--basil);outline-offset:2px}
+button{font:inherit;font-weight:800;min-height:48px;border-radius:999px;border:0;padding:10px 20px;cursor:pointer;background:var(--red);color:#fff}
+button.ghost{background:var(--soft);color:var(--redk)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--bg);padding:4px;border-radius:999px;margin-bottom:16px;border:1px solid var(--line)}
+.seg button{background:none;color:var(--mut);padding:8px 4px;font-size:15px;min-height:42px}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--redk);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;margin:14px -2px 0;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;background:var(--soft);color:var(--redk);font-weight:700;font-size:14px;padding:8px 14px;min-height:40px}
+.chips button[aria-pressed=true]{background:var(--red);color:#fff}
+.opts{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 4px;margin:0 -2px;scrollbar-width:none}
+.opts::-webkit-scrollbar{display:none}
+.opt{flex:0 0 104px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--bg);color:var(--ink);border:2px solid transparent;border-radius:18px;padding:12px 6px 10px;font-size:14px;font-weight:700;line-height:1.2;text-align:center}
+.opt svg{width:52px;height:40px}
+.opt small{font-weight:500;color:var(--mut);font-size:12.5px}
+.opt[aria-checked=true]{border-color:var(--red);background:var(--soft);color:var(--redk)}
+#custom{margin-top:16px}#custom[hidden]{display:none}
+.qty{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.qty[hidden]{display:none}
+.qty small{display:block;color:var(--mut);font-size:13px}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:48px;padding:0;font-size:24px;line-height:1}
+.step output{min-width:2ch;text-align:center;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+/* Hero de la masa */
+.hero{background:linear-gradient(160deg,#3a3b42,#1d1e22);border-radius:26px;padding:16px 16px 18px;margin:14px 0;color:#fff;box-shadow:var(--shadow)}
+#pic{display:block;width:100%;height:auto;max-height:260px}
+.hero .fit{margin-top:8px}
+.fit{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-weight:700;font-size:13.5px}
+.fit.ok{background:rgba(116,207,125,.18);color:#8fe398}
+.fit.no{background:rgba(255,122,99,.18);color:#ffb3a5}
+.num{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-top:12px;padding-top:14px;border-top:1px solid rgba(255,255,255,.12)}
+.num b{font-family:"Alfa Slab One",serif;font-weight:400;font-size:clamp(44px,13vw,60px);line-height:.95;color:#fff}
+.num span{font-size:14px;color:#c9c9d2}
+.ing{list-style:none;padding:0;margin:0}
+.ing li{display:grid;grid-template-columns:40px 1fr auto;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+.ing li:last-child{border:0}
+.ing i{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:15px;color:#2a1a14}
+.ing strong{font-size:20px;font-variant-numeric:tabular-nums;text-align:right}
+.ing small{display:block;color:var(--mut);font-size:13px}
+.ing em{display:block;height:5px;border-radius:5px;background:var(--line);margin-top:6px;overflow:hidden}
+.ing em u{display:block;height:100%;background:var(--red);border-radius:5px}
+/* Pasos */
+.prog{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.bar{flex:1;height:10px;border-radius:9px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--basil);border-radius:9px;transition:width .3s}
+ol.steps{list-style:none;padding:0;margin:0;counter-reset:s;position:relative}
+ol.steps li{counter-increment:s;position:relative;padding:4px 0 18px 56px}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--redk);font-weight:800;z-index:1}
+ol.steps li::after{content:"";position:absolute;left:19px;top:40px;bottom:0;width:2px;background:var(--line)}
+ol.steps li:last-child::after{display:none}
+ol.steps li.done::before{content:"✓";background:var(--basil);color:#fff}
+ol.steps li.done .tx>b,ol.steps li.done .tx>p{opacity:.5}
+.tx>b{display:block;font-size:17px;padding-top:8px}
+.tx>p{margin-top:4px;color:var(--mut);font-size:15px}
+.tx .q{color:var(--ink);font-weight:700;white-space:nowrap}
+.chk{display:inline-flex;gap:8px;align-items:center;margin-top:8px;font-size:14px;font-weight:700;color:var(--basil);cursor:pointer;min-height:40px;padding:0 12px 0 8px;border-radius:999px;background:color-mix(in srgb,var(--basil) 10%,transparent)}
+.chk input{width:20px;height:20px;min-height:0;accent-color:var(--basil);margin:0}
+/* Reposo */
+.clock{background:var(--red);color:#fff;border-radius:26px;padding:20px;margin:14px 0;box-shadow:var(--shadow)}
+.clock b{display:block;font-family:"Alfa Slab One",serif;font-weight:400;font-size:clamp(56px,17vw,76px);line-height:1;margin-top:6px}
+.clock p{opacity:.9;font-size:15px;margin-top:6px}
+.tl{list-style:none;padding:0;margin:4px 0 0}
+.tl li{display:grid;grid-template-columns:3.4em 18px 1fr;gap:10px;align-items:start;font-variant-numeric:tabular-nums;position:relative;padding-bottom:16px}
+.tl li::after{content:"";position:absolute;left:calc(3.4em + 18px);top:18px;bottom:0;width:2px;background:var(--line)}
+.tl li:last-child::after{display:none}
+.tl time{font-weight:800}
+.tl i{width:16px;height:16px;border-radius:50%;margin-top:4px;border:3px solid var(--card);box-shadow:0 0 0 2px currentColor;position:relative;z-index:1}
+.tl span{font-weight:700}.tl small{display:block;color:var(--mut);font-size:13.5px;font-weight:500}
+.tips{list-style:none;padding:0;margin:0}
+.tips li{padding:10px 0 10px 28px;position:relative;border-bottom:1px solid var(--line)}
+.tips li:last-child{border:0}
+.tips li::before{content:"";position:absolute;left:4px;top:17px;width:10px;height:10px;border-radius:50%;background:var(--basil)}
+/* Horno */
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.stats div{background:rgba(255,255,255,.07);border-radius:16px;padding:12px}
+.stats b{display:block;font-family:"Alfa Slab One",serif;font-weight:400;font-size:22px;color:#fff}
+.stats span{font-size:13px;color:#c9c9d2}
+#steelPic{display:block;width:100%;height:auto;max-height:190px}
+/* Ideas */
+.pz{background:var(--card);border-radius:26px;margin:14px 0;overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--line)}
+.pz .top{background:var(--red);padding:18px 18px 0;display:grid;place-items:center;position:relative}
+.pz .top.bianca{background:#3c6e47}
+.pz svg{width:min(250px,70vw);height:auto;display:block;margin-bottom:-36px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.3))}
+.pz .ty{position:absolute;left:14px;top:14px;background:rgba(255,255,255,.2);color:#fff;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700}
+.pz .body{padding:48px 18px 20px}
+.pz h2{font-size:clamp(32px,9vw,44px);text-align:center}
+.pz .desc{text-align:center;color:var(--mut);margin:8px auto 14px;max-width:36ch}
+.pz ul{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.pz li{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:15px;font-weight:600}
+.pz .after{margin-top:14px;border-top:1px dashed var(--line);padding-top:14px}
+.pz .after .kick{text-align:center;margin-bottom:8px}
+.pz .after li{background:color-mix(in srgb,var(--basil) 12%,transparent);border-color:transparent;color:var(--basil)}
+#again{width:100%;display:flex;align-items:center;justify-content:center;gap:10px}
+#again svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2}
+footer{max-width:720px;margin:28px auto 0;padding:20px 16px;color:var(--mut);font-size:13.5px;border-top:1px solid var(--line)}
+footer a{color:var(--redk);font-weight:700}
+footer p{margin:6px 0}
+/* Nav */
+nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:5;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;max-width:560px;margin:0 auto;padding:6px;border-radius:24px;
+ background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);box-shadow:0 10px 30px rgba(40,10,5,.18)}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;color:var(--mut);font-size:12px;font-weight:700;padding:6px 0;min-height:54px;border-radius:18px}
+nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-current=page]{color:#fff;background:var(--red)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 32 32"><path d="M16 3 4 27c7 3 17 3 24 0z" fill="#ffd27a"/><path d="M16 3 4 27c7 3 17 3 24 0z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M8 20c5 2 11 2 16 0" stroke="#c0281a" stroke-width="3" fill="none"/><circle cx="15" cy="14" r="2" fill="#fff"/><circle cx="18" cy="19" r="2" fill="#fff"/><circle cx="12" cy="20" r="1.6" fill="#2e7d38"/></svg>Masas de pizza</div>
+  <h1 id="ttl">Calcula tu masa</h1>
+  <p id="sub">Ingredientes exactos para tu bandeja o tus pizzas.</p>
+</header>
+
+<main>
+<!-- MASA -->
+<section id="masa">
+  <div class="card">
+    <h3>¿Qué vas a hornear?</h3>
+    <div class="opts" id="opts" role="radiogroup" aria-label="Formato"></div>
+    <div id="custom">
+      <div class="seg" role="group" aria-label="Medir por">
+        <button data-f="rect">Rectangular</button>
+        <button data-f="round">Redonda</button>
+        <button data-f="lit">Por litros</button>
+      </div>
+      <div class="row" id="dims"></div>
+    </div>
+    <div class="qty" id="qty">
+      <span><b>Cuántas</b><small id="qtyTx">pizzas iguales</small></span>
+      <div class="step"><button class="ghost" id="minus" aria-label="Una menos">−</button><output id="nOut">1</output><button class="ghost" id="plus" aria-label="Una más">+</button></div>
+    </div>
+  </div>
+  <div class="hero">
+    <svg id="pic" viewBox="0 0 400 260" role="img" aria-label="Dibujo a escala de la pizza"></svg>
+    <div id="fitMsg"></div>
+    <div class="num"><div><span>Número Piennolo · agua</span><br><b id="water">0,24 L</b></div><span id="formula"></span></div>
+  </div>
+  <div class="card">
+    <h3>Ingredientes</h3>
+    <ul class="ing" id="ings"></ul>
+    <p class="mut" style="margin-top:10px">La barra muestra el % sobre la harina (porcentaje panadero). Hidratación 67 %.</p>
+  </div>
+  <div class="card">
+    <h3>La fórmula</h3>
+    <p><b>Agua (L) = área (cm²) ÷ 5.000</b></p>
+    <p class="mut" style="margin-top:6px">Cada litro de agua lleva 1.500 g de harina, 50 g de sal, 2 g de levadura fresca, 20 g de azúcar y 50 g de aceite.</p>
+  </div>
+</section>
+
+<!-- MONTAJE -->
+<section id="montaje">
+  <div class="card">
+    <div class="prog"><div class="bar"><i id="prog" style="width:0"></i></div><b id="progTx">0/10</b></div>
+    <p class="mut" style="margin-bottom:16px">Toca «Hecho» al terminar cada paso.</p>
+    <ol class="steps" id="steps"></ol>
+    <button class="ghost" id="reset">Empezar de nuevo</button>
+  </div>
+</section>
+
+<!-- REPOSO -->
+<section id="reposo">
+  <div class="clock">
+    <span>Empieza a amasar a las</span>
+    <b id="start">09:55</b>
+    <p id="startNote"></p>
+  </div>
+  <div class="card">
+    <div class="row">
+      <div><label for="eat">Hora de comer</label><input type="time" id="eat" value="21:00"></div>
+      <div><label for="hrs">Horas de reposo</label><select id="hrs"></select></div>
+    </div>
+    <div style="margin-top:12px"><label for="amb">Temperatura de la cocina</label><select id="amb">
+      <option value="cold">Fresca · menos de 20 °C</option>
+      <option value="mid" selected>Normal · 20-24 °C</option>
+      <option value="hot">Calurosa · más de 25 °C</option></select></div>
+  </div>
+  <div class="card">
+    <h3>Tu plan</h3>
+    <ol class="tl" id="tl"></ol>
+  </div>
+  <div class="card">
+    <h3>Cómo saber que está lista</h3>
+    <ul class="tips">
+      <li>Ha crecido claramente (casi el doble) y la superficie está lisa y abombada.</li>
+      <li>Por debajo se ven alveolos (burbujas).</li>
+      <li>Hundes un dedo y la marca vuelve despacio. Si vuelve de golpe, le falta; si no vuelve, se ha pasado.</li>
+      <li>Huele a fermento suave, no a alcohol ni ácido.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Durante el reposo</h3>
+    <ul class="tips">
+      <li>Bol ligeramente aceitado y bien tapado, para que no haga costra.</li>
+      <li>Lejos de corrientes y del sol directo.</li>
+      <li>¿Va muy rápida? Un rato a la nevera. ¿Va lenta? Al horno apagado con la luz encendida.</li>
+      <li>Si la has enfriado, sácala de la nevera 1-2 h antes de estirar.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- HORNO -->
+<section id="horno">
+  <div class="hero">
+    <svg id="steelPic" viewBox="0 0 400 200" role="img" aria-label="Placa de acero con la pizza máxima que cabe"></svg>
+    <div class="stats">
+      <div><b>≈ 30 cm</b><span>redonda máxima</span></div>
+      <div><b>33 × 28</b><span>rectangular máxima (cm)</span></div>
+      <div><b>45-60 min</b><span>precalentado al máximo</span></div>
+      <div><b>5-10 min</b><span>recuperación entre pizzas</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="seg" role="group" aria-label="Método">
+      <button id="mTray" data-m="tray">En bandeja</button>
+      <button id="mSteel" data-m="steel">Directa al acero</button>
+    </div>
+    <ol class="steps" id="bake"></ol>
+  </div>
+  <div class="card">
+    <h3>Cuidados de la placa</h3>
+    <ul class="tips">
+      <li>Colócala y sácala con el horno frío: pesa y tarda más de 1 hora en enfriarse.</li>
+      <li>Manoplas siempre: a 250 °C quema al instante.</li>
+      <li>Rasqueta y paño húmedo. Sin lavavajillas ni remojo.</li>
+      <li>Sécala bien y dale una capa muy fina de aceite para que no se oxide.</li>
+      <li>Antes del primer uso, sigue las instrucciones del fabricante.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- IDEAS -->
+<section id="ideas">
+  <div class="chips" id="flt" style="margin-top:4px"></div>
+  <article class="pz" id="pz" aria-live="polite"></article>
+  <button id="again"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.3" fill="currentColor"/><circle cx="16" cy="16" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg>Otra sugerencia</button>
+</section>
+</main>
+
+<footer>
+  <p>Receta y fórmula del Número Piennolo: <a href="https://www.youtube.com/watch?v=_5fyTzvVdns">Eric Ayala Pizzaiolo</a>.</p>
+  <p>Guía de placa de acero basada en <a href="https://bakingsteel.com/blogs/recipes/how-to-use-a-baking-steel-in-a-home-oven">Baking Steel</a> y <a href="https://www.kingarthurbaking.com/blog/2021/10/04/how-to-turn-any-home-oven-into-a-pizza-oven">King Arthur Baking</a>. Los tiempos son aproximados: ajústalos a tu horno.</p>
+</footer>
+
+<nav id="nav">
+  <button data-t="masa"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 7h8M8 11h2M14 11h2M8 15h2M14 15h2"/></svg>Masa</button>
+  <button data-t="montaje"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>Montaje</button>
+  <button data-t="reposo"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Reposo</button>
+  <button data-t="horno"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 14h8M7 6.5h.01M10 6.5h.01"/></svg>Horno</button>
+  <button data-t="ideas"><svg viewBox="0 0 24 24"><path d="M12 3 3 20h18z"/><circle cx="11" cy="13" r="1.2"/><circle cx="14" cy="16" r="1.2"/><circle cx="10" cy="17" r="1.2"/></svg>Ideas</button>
+</nav>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const nf=(v,d)=>v.toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d});
+const trim=s=>s.replace(/,0+$/,'');
+const g=v=>v>=100?nf(Math.round(v),0)+' g':v>=10?trim(nf(v,1))+' g':nf(v,v<1?2:1)+' g';
+const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let store={};try{store=JSON.parse(localStorage.getItem('masas')||'{}')}catch(e){}
+const S=Object.assign({f:'rect',l:40,w:30,d:30,lit:0.24,n:1,done:[],eat:'21:00',hrs:10,amb:'mid',m:'tray',flt:'todas',tab:'masa'},store);
+const save=()=>{try{localStorage.setItem('masas',JSON.stringify(S))}catch(e){}};
+
+/* ---------- Masa ---------- */
+const R=[['Harina','tipo 00 o de fuerza',1500,'#f1dfb8','H'],['Sal marina','',50,'#dfe3e8','S'],['Levadura fresca','',2,'#e6c690','L'],['Azúcar','',20,'#f7f1e6','Az'],['Aceite de oliva','',50,'#c9c46a','Ac']];
+const PRE=[{t:'Bandeja',s:'30 × 40 cm',f:'rect',l:40,w:30},{t:'Placa',s:'33 × 28 cm',f:'rect',l:33,w:28},{t:'Redonda',s:'30 cm',f:'round',d:30},{t:'Redonda',s:'28 cm',f:'round',d:28},{t:'A medida',s:'tus medidas',c:1}];
+const isP=p=>p.f===S.f&&(p.f==='rect'?p.l===S.l&&p.w===S.w:p.d===S.d);
+if(S.sel===undefined){const i=PRE.findIndex(p=>!p.c&&isP(p));S.sel=i<0?4:i}
+const ico=p=>p.c?'<rect x="8" y="6" width="36" height="28" rx="4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="5 4"/><path d="M26 13v14M19 20h14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>'
+ :p.f==='round'?`<circle cx="26" cy="20" r="${p.d*.58}" fill="#e7ad5f"/><circle cx="26" cy="20" r="${p.d*.58-3}" fill="#c8301f"/>`
+ :`<rect x="${26-p.l*.6}" y="${20-p.w*.6}" width="${p.l*1.2}" height="${p.w*1.2}" rx="3" fill="#3a3b42"/><rect x="${26-p.l*.6+3}" y="${20-p.w*.6+3}" width="${p.l*1.2-6}" height="${p.w*1.2-6}" rx="2" fill="#c8301f"/>`;
+let Q={L:0};
+function opts(){
+  $('#opts').innerHTML=PRE.map((p,i)=>`<button class="opt" role="radio" data-p="${i}" aria-checked="${S.sel===i}"><svg viewBox="0 0 52 40">${ico(p)}</svg>${p.t}<small>${p.s}</small></button>`).join('');
+  $('#custom').hidden=S.sel!==4;
+}
+function dims(){
+  $('#dims').innerHTML=S.f==='rect'
+   ?`<div><label for="l">Largo (cm)</label><input id="l" type="number" inputmode="decimal" min="5" max="100" step="0.5" value="${S.l}"></div><div><label for="w">Ancho (cm)</label><input id="w" type="number" inputmode="decimal" min="5" max="100" step="0.5" value="${S.w}"></div>`
+   :S.f==='round'?`<div><label for="d">Diámetro (cm)</label><input id="d" type="number" inputmode="decimal" min="10" max="60" step="0.5" value="${S.d}"></div>`
+   :`<div><label for="lit">Agua (litros)</label><input id="lit" type="number" inputmode="decimal" min="0.05" max="10" step="0.01" value="${S.lit}"></div>`;
+  ['l','w','d','lit'].forEach(k=>{const el=$('#'+k);if(el)el.addEventListener('input',()=>{const v=parseFloat(el.value);if(v>0){S[k]=v;calc()}})});
+  document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===S.f));
+  $('#qty').hidden=S.f==='lit';
+  $('#nOut').textContent=S.n;
+  $('#qtyTx').textContent=S.f==='rect'?'bandejas iguales':'pizzas iguales';
+  opts();
+}
+function toppings(x,y,w,h,seed){
+  const r=Math.min(w,h),rnd=rng(seed);let out='';
+  for(let i=0;i<9;i++)out+=`<ellipse cx="${x+(.14+rnd()*.72)*w}" cy="${y+(.14+rnd()*.72)*h}" rx="${r*.075}" ry="${r*.062}" fill="#fff7ea"/>`;
+  for(let i=0;i<5;i++){const cx=x+(.15+rnd()*.7)*w,cy=y+(.15+rnd()*.7)*h;out+=`<ellipse cx="${cx}" cy="${cy}" rx="${r*.05}" ry="${r*.024}" transform="rotate(${rnd()*180} ${cx} ${cy})" fill="#2e8b3e"/>`}
+  return out;
+}
+function draw(){
+  const svg=$('#pic');
+  if(S.f==='lit'){const lv=Math.min(S.lit,1);svg.setAttribute('viewBox','0 0 400 220');
+    svg.innerHTML=`<rect x="150" y="30" width="100" height="170" rx="14" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.5)" stroke-width="3"/><rect x="154" y="${196-162*lv}" width="92" height="${162*lv}" rx="10" fill="#5fb0e6" opacity=".85"/><text x="200" y="125" text-anchor="middle" font-size="28" font-weight="800" fill="#fff">${trim(nf(S.lit,2))} L</text>`;return}
+  const W=400,H=250,pad=32;let w,h;
+  if(S.f==='rect'){const sc=Math.min((W-2*pad)/S.l,(H-2*pad)/S.w);w=S.l*sc;h=S.w*sc}else{w=h=H-2*pad}
+  const x=(W-w)/2,y=(H-h)/2,lb='fill="#d9d9e0" font-size="14" font-weight="700"';
+  let body;
+  if(S.f==='rect'){
+    body=`<rect x="${x-7}" y="${y-7}" width="${w+14}" height="${h+14}" rx="12" fill="#17171b"/>
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9" fill="#e7ad5f"/>
+    <rect x="${x+10}" y="${y+10}" width="${w-20}" height="${h-20}" rx="6" fill="#c8301f"/>${toppings(x+10,y+10,w-20,h-20,7)}
+    <text x="${x+w/2}" y="${y-14}" text-anchor="middle" ${lb}>${trim(nf(S.l,1))} cm</text>
+    <text x="${x+w+18}" y="${y+h/2}" ${lb} text-anchor="middle" transform="rotate(90 ${x+w+18} ${y+h/2})">${trim(nf(S.w,1))} cm</text>`;
+  }else{
+    const cx=W/2,cy=H/2,r=w/2;
+    body=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#e7ad5f"/><circle cx="${cx}" cy="${cy}" r="${r-12}" fill="#c8301f"/>${toppings(cx-r*.68,cy-r*.68,r*1.36,r*1.36,11)}
+    <text x="${cx+r+12}" y="${cy+5}" ${lb}>Ø ${trim(nf(S.d,1))}</text>`;
+  }
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=body;
+}
+function calc(){
+  const area=S.f==='rect'?S.l*S.w:S.f==='round'?Math.PI*(S.d/2)**2:0;
+  const L=S.f==='lit'?S.lit:area*S.n/5000;Q={L};
+  $('#water').textContent=trim(nf(L,3)).replace(/(,\d*?)0+$/,'$1')+' L';
+  $('#formula').textContent=S.f==='lit'?'':`${nf(Math.round(area),0)} cm²${S.n>1?' × '+S.n:''} ÷ 5.000`;
+  $('#ings').innerHTML=`<li><i style="background:#bfe0f4">A</i><span>Agua<small>a temperatura ambiente · 67 %</small><em><u style="width:66.7%"></u></em></span><strong>${nf(Math.round(L*1000),0)} ml</strong></li>`+
+    R.map(([n,s,k,c,a])=>{const pct=k/15;return `<li><i style="background:${c}">${a}</i><span>${n}<small>${s?s+' · ':''}${trim(nf(pct,pct<1?2:1))} %</small><em><u style="width:${Math.max(pct,1)}%"></u></em></span><strong>${g(L*k)}</strong></li>`}).join('');
+  let fit='';
+  if(S.f==='rect'){const a=Math.max(S.l,S.w),b=Math.min(S.l,S.w);fit=a<=33.6&&b<=28.5?'<span class="fit ok">✓ Cabe directa en la placa de acero</span>':'<span class="fit no">Más grande que la placa: hornéala en bandeja</span>'}
+  if(S.f==='round')fit=S.d<=30.5?'<span class="fit ok">✓ Cabe en la placa de acero</span>':'<span class="fit no">Más grande que la placa (máx. ≈ 30 cm)</span>';
+  $('#fitMsg').innerHTML=fit;
+  draw();steps();save();
+}
+document.querySelectorAll('[data-f]').forEach(b=>b.addEventListener('click',()=>{S.f=b.dataset.f;dims();calc()}));
+$('#opts').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;S.sel=+b.dataset.p;const p=PRE[S.sel];if(!p.c)Object.assign(S,{f:p.f},p.f==='rect'?{l:p.l,w:p.w}:{d:p.d});dims();calc()});
+const setN=d=>{S.n=Math.min(20,Math.max(1,S.n+d));$('#nOut').textContent=S.n;calc()};
+$('#minus').addEventListener('click',()=>setN(-1));$('#plus').addEventListener('click',()=>setN(1));
+
+/* ---------- Montaje ---------- */
+function steps(){
+  const L=Q.L,q=k=>`<span class="q">${g(L*k)}</span>`,ag=`<span class="q">${nf(Math.round(L*1000),0)} ml</span>`;
+  const ST=[
+   ['Pesa todo',`Agua ${ag}, harina ${q(1500)}, sal ${q(50)}, levadura ${q(2)}, azúcar ${q(20)} y aceite ${q(50)}.`],
+   ['Disuelve la sal en el agua',`Agua a temperatura ambiente en un bol grande con la sal marina (${q(50)}). Remueve hasta que no se note.`],
+   ['Levadura y azúcar',`Desmenuza la levadura fresca (${q(2)}), añade el azúcar (${q(20)}) y disuelve. Para cantidades tan pequeñas, báscula de precisión.`],
+   ['Incorpora la harina',`Échala en tandas (${q(1500)}) mientras mezclas con la mano, hasta que no quede harina suelta.`],
+   ['Añade el aceite',`Cuando la masa coja cuerpo, añade el aceite (${q(50)}) y mezcla hasta que lo absorba.`],
+   ['Amasa','10-15 min en la encimera, estirando y plegando, hasta que esté lisa, elástica y no se pegue.'],
+   ['Bolea','Forma una bola tensa plegando los bordes hacia abajo. A un bol aceitado y tapado.'],
+   ['Reposo largo','Unas 10 horas a temperatura ambiente. Calcula la hora en la pestaña Reposo.'],
+   ['Estira','Con las yemas de los dedos, de dentro hacia fuera, hasta las esquinas. Sin aplastar el borde ni usar rodillo.'],
+   ['Hornea','Tomate primero, mozzarella al final y albahaca al sacarla. Detalles en la pestaña Horno.']];
+  $('#steps').innerHTML=ST.map(([t,p],i)=>`<li class="${S.done.includes(i)?'done':''}"><div class="tx"><b>${t}</b><p>${p}</p><label class="chk"><input type="checkbox" data-i="${i}" ${S.done.includes(i)?'checked':''}>Hecho</label></div></li>`).join('');
+  $('#progTx').textContent=`${S.done.length}/${ST.length}`;
+  $('#prog').style.width=S.done.length/ST.length*100+'%';
+}
+$('#steps').addEventListener('change',e=>{const i=+e.target.dataset.i;S.done=e.target.checked?[...new Set([...S.done,i])]:S.done.filter(x=>x!==i);steps();save()});
+$('#reset').addEventListener('click',()=>{S.done=[];steps();save()});
+
+/* ---------- Reposo ---------- */
+$('#hrs').innerHTML=[6,7,8,9,10,11,12].map(h=>`<option value="${h}">${h} horas</option>`).join('');
+const AMB={cold:'Cocina fresca: irá más lenta. Alarga el reposo 1-2 h o búscale un sitio templado.',mid:'Temperatura ideal para un reposo de unas 10 horas.',hot:'Cocina calurosa: irá más rápida. Vigílala desde las 6-7 h y, si se pasa, un rato a la nevera.'};
+function plan(){
+  const [hh,mm]=S.eat.split(':').map(Number),eat=hh*60+mm;
+  const parts=[['Amasado',25,'#d22b1d'],['Reposo',S.hrs*60,'#2e7d38'],['Estirar y montar',20,'#e09a3a'],['Horno',20,'#7a3b2e']];
+  const tot=parts.reduce((a,p)=>a+p[1],0);
+  const fmt=m=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+  const dur=m=>m>=60?`${Math.floor(m/60)} h${m%60?' '+m%60+' min':''}`:m+' min';
+  const start=eat-tot;
+  $('#start').textContent=fmt(start);
+  $('#startNote').textContent=(start<0?'Del día anterior. ':'')+AMB[S.amb];
+  let t=start;const ev=parts.map(([n,m,c])=>{const r=[t,n,dur(m),c];t+=m;return r});
+  ev.push([eat-80,'Precalentar la placa','1 h al máximo','#3a3b42'],[eat,'¡A comer!','','#d22b1d']);
+  ev.sort((a,b)=>a[0]-b[0]);
+  $('#tl').innerHTML=ev.map(([a,n,d,c])=>`<li><time>${fmt(a)}</time><i style="color:${c};background:${c}"></i><span>${n}${d?`<small>${d}</small>`:''}</span></li>`).join('');
+  save();
+}
+$('#eat').value=S.eat;$('#hrs').value=S.hrs;$('#amb').value=S.amb;
+$('#eat').addEventListener('input',e=>{if(e.target.value){S.eat=e.target.value;plan()}});
+$('#hrs').addEventListener('change',e=>{S.hrs=+e.target.value;plan()});
+$('#amb').addEventListener('change',e=>{S.amb=e.target.value;plan()});
+
+/* ---------- Horno ---------- */
+$('#steelPic').innerHTML=`<rect x="78" y="18" width="244" height="164" rx="8" fill="#55565e"/><rect x="78" y="18" width="244" height="164" rx="8" fill="none" stroke="#7d7e88" stroke-width="2"/>
+<circle cx="200" cy="100" r="74" fill="#e7ad5f" opacity=".95"/><circle cx="200" cy="100" r="62" fill="#c8301f"/>${toppings(150,50,100,100,3)}
+<rect x="91" y="27" width="218" height="146" rx="10" fill="none" stroke="#fff" stroke-dasharray="6 6" opacity=".55"/>
+<text x="200" y="12" text-anchor="middle" fill="#d9d9e0" font-size="13" font-weight="700">35,6 cm</text>
+<text x="338" y="100" fill="#d9d9e0" font-size="13" font-weight="700" text-anchor="middle" transform="rotate(90 338 100)">30,5 cm</text>`;
+const BK={
+ tray:[
+  ['Placa en la rejilla más baja','Con el horno frío. La bandeja irá encima para que el acero dé calor directo a la base.'],
+  ['Precalienta al máximo 45-60 min','Calor arriba y abajo, sin ventilador si puedes elegir.'],
+  ['Estira en la bandeja aceitada','Con las yemas hasta las esquinas. Tomate dejando 1 cm de borde libre.'],
+  ['Primer horneado','Bandeja sobre el acero unos 8-12 min, hasta que el borde se dore y la base se suelte.'],
+  ['Base extra crujiente (opcional)','Saca la pizza de la bandeja con una espátula y ponla directamente sobre el acero 1-2 min.'],
+  ['Mozzarella','Repártela bien escurrida y hornea 4-6 min más. Si hay grill, enciéndelo estos minutos.'],
+  ['Al sacarla','Albahaca fresca y un hilo de aceite. 1 min sobre una rejilla para que la base no se humedezca.']],
+ steel:[
+  ['Placa en la rejilla superior','Con el horno frío, a 10-15 cm del grill: calor del acero abajo y del grill arriba.'],
+  ['Precalienta al máximo 45-60 min','Calor arriba y abajo, a la temperatura más alta del horno.'],
+  ['Grill a tope 5-10 min','Justo antes de meter la pizza, para cargar de calor la parte de arriba.'],
+  ['Monta sobre la pala','Pala con sémola. Monta rápido; si la mozzarella se quema, añádela a mitad.'],
+  ['Desliza al acero','Un tirón seco de la pala. Unos 5-8 min, girándola a mitad.'],
+  ['Sácala con manchas en el borde','Albahaca y aceite. Espera 5-10 min antes de la siguiente para que el acero recupere calor.']]};
+function bake(){
+  document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.m));
+  $('#bake').innerHTML=BK[S.m].map(([t,p])=>`<li><div class="tx"><b>${t}</b><p>${p}</p></div></li>`).join('');
+  save();
+}
+document.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>{S.m=b.dataset.m;bake()}));
+
+/* ---------- Ideas ---------- */
+const PZ=[
+ ['Margherita','roja',['Tomate','Mozzarella fior di latte','Aceite de oliva'],['Albahaca fresca'],'La reina de Nápoles: tomate, mozzarella y albahaca.'],
+ ['Marinara','roja',['Tomate','Ajo en láminas','Orégano','Aceite de oliva'],[],'Sin queso. La más antigua de Nápoles.'],
+ ['Diavola','roja',['Tomate','Mozzarella','Salami picante'],['Aceite picante'],'El salami suelta su aceite rojo sobre la masa.'],
+ ['Capricciosa','roja',['Tomate','Mozzarella','Jamón cocido','Champiñones','Alcachofas','Aceitunas negras'],[],'Un poco de todo, repartido por la pizza.'],
+ ['Quattro stagioni','roja',['Tomate','Mozzarella','Jamón cocido','Champiñones','Alcachofas','Aceitunas negras'],[],'Un ingrediente por cuarto: las cuatro estaciones.'],
+ ['Bufalina','roja',['Tomate','Aceite de oliva'],['Mozzarella de búfala','Albahaca'],'La búfala al final, para que no suelte agua.'],
+ ['Cosacca','roja',['Tomate','Pecorino rallado','Albahaca','Aceite de oliva'],[],'Clásica del siglo XIX, sin mozzarella.'],
+ ['Carrettiera','blanca',['Mozzarella','Friarielli salteados con ajo','Salchicha'],[],'La de los carreteros: verdura amarga y salchicha.'],
+ ['Salsiccia e friarielli','blanca',['Provola ahumada','Friarielli','Salchicha'],[],'Un clásico de las pizzerías de Nápoles.'],
+ ['Quattro formaggi','blanca',['Mozzarella','Gorgonzola','Parmesano','Provola'],['Pimienta negra'],'Blanca, cremosa y potente.'],
+ ['Mastunicola','blanca',['Manteca de cerdo','Pecorino','Pimienta negra','Albahaca'],[],'La antepasada de todas: anterior al tomate.'],
+ ['Provola e pepe','blanca',['Provola ahumada','Pimienta negra','Aceite de oliva'],['Albahaca'],'Sencilla y ahumada.'],
+ ['Patate e provola','blanca',['Provola','Patata en láminas finísimas','Romero','Aceite de oliva'],[],'Patata cruda muy fina: se hace en el horno.'],
+ ['Crudo e rucola','roja',['Tomate','Mozzarella'],['Jamón crudo','Rúcula','Lascas de parmesano'],'Todo lo crudo va al sacarla.'],
+ ['Ortolana','roja',['Tomate','Mozzarella','Berenjena asada','Calabacín asado','Pimiento asado'],['Albahaca'],'De huerta. Asa antes las verduras para que no aguen la pizza.'],
+ ['Prosciutto e funghi','roja',['Tomate','Mozzarella','Jamón cocido','Champiñones'],[],'La que gusta a todo el mundo.'],
+ ['Tonno e cipolla','roja',['Tomate','Mozzarella','Cebolla roja','Atún en aceite'],[],'Cebolla en aros finos para que se haga a la vez.'],
+ ['Nduja','roja',['Tomate','Mozzarella','Nduja','Cebolla roja'],[],'Calabresa, picante y untuosa.'],
+ ['Pomodorini e burrata','roja',['Tomates cherry','Aceite de oliva'],['Burrata entera','Albahaca','Sal en escamas'],'La burrata se abre en la mesa.'],
+ ['Montanara al horno','roja',['Tomate','Provola ahumada','Parmesano'],['Albahaca'],'La montanara, sin freír.']];
+const TOP=[[/mozzarella|burrata|búfala|provola|fior/i,'cheese'],[/albahaca|rúcula|friarielli|calabac|romero|orégano/i,'leaf'],[/salami|nduja|salchicha|jamón crudo/i,'meat'],[/jamón cocido/i,'ham'],[/champiñ/i,'mush'],[/aceituna/i,'olive'],[/cebolla/i,'onion'],[/cherry/i,'cherry'],[/alcachof|berenjena/i,'veg'],[/pimiento/i,'pep'],[/patata/i,'pot'],[/ajo/i,'garlic'],[/atún/i,'tuna'],[/gorgonzola|parmesano|pecorino/i,'grate']];
+function pizzaSVG(p,seed){
+  const [,type,b,a]=p,all=[...b,...a],kinds=new Set();all.forEach(x=>TOP.forEach(([re,k])=>{if(re.test(x))kinds.add(k)}));
+  const rnd=rng(seed+1);
+  const pos=()=>{const an=rnd()*6.283,r=Math.sqrt(rnd())*78;return[120+Math.cos(an)*r,120+Math.sin(an)*r]};
+  const red=type==='roja'&&/tomate/i.test(b.join(' '));
+  let o=`<circle cx="120" cy="120" r="116" fill="#e2a457"/><circle cx="120" cy="120" r="116" fill="none" stroke="#c78737" stroke-width="3"/><circle cx="120" cy="120" r="98" fill="${red?'#c8301f':'#f4e6c8'}"/>`;
+  if(kinds.has('cherry'))o+=`<circle cx="120" cy="120" r="98" fill="#f4e6c8"/>`;
+  const f={
+   cheese:()=>{const[x,y]=pos();return`<ellipse cx="${x}" cy="${y}" rx="15" ry="12" fill="#fffaf0"/>`},
+   grate:()=>{const[x,y]=pos();return`<circle cx="${x}" cy="${y}" r="5" fill="#f2d77a"/>`},
+   meat:()=>{const[x,y]=pos();return`<circle cx="${x}" cy="${y}" r="11" fill="#8e1f17"/><circle cx="${x-3}" cy="${y-3}" r="2.5" fill="#d9675a"/>`},
+   ham:()=>{const[x,y]=pos();return`<path d="M${x-12} ${y}q6 -12 24 -3q-4 12 -24 3z" fill="#f1a3a0"/>`},
+   mush:()=>{const[x,y]=pos();return`<path d="M${x-9} ${y}a9 8 0 0 1 18 0z" fill="#c9a27a"/><rect x="${x-2.5}" y="${y}" width="5" height="7" fill="#e8d3b5"/>`},
+   olive:()=>{const[x,y]=pos();return`<circle cx="${x}" cy="${y}" r="5" fill="#2a2228"/><circle cx="${x}" cy="${y}" r="1.8" fill="#6b5a62"/>`},
+   onion:()=>{const[x,y]=pos();return`<circle cx="${x}" cy="${y}" r="9" fill="none" stroke="#a24b8c" stroke-width="2.5"/>`},
+   cherry:()=>{const[x,y]=pos();return`<circle cx="${x}" cy="${y}" r="10" fill="#e1322a"/><circle cx="${x-3}" cy="${y-3}" r="3" fill="#f6857c"/>`},
+   veg:()=>{const[x,y]=pos();return`<ellipse cx="${x}" cy="${y}" rx="11" ry="8" fill="#6b4a6d"/><ellipse cx="${x}" cy="${y}" rx="6" ry="4" fill="#d9c48e"/>`},
+   pep:()=>{const[x,y]=pos();return`<path d="M${x-10} ${y}q10 -10 20 0" stroke="#e6a51b" stroke-width="5" fill="none" stroke-linecap="round"/>`},
+   pot:()=>{const[x,y]=pos();return`<circle cx="${x}" cy="${y}" r="13" fill="#f0d28a" stroke="#d8ae5b" stroke-width="2"/>`},
+   garlic:()=>{const[x,y]=pos();return`<ellipse cx="${x}" cy="${y}" rx="5" ry="3.5" fill="#fbf3dc"/>`},
+   tuna:()=>{const[x,y]=pos();return`<ellipse cx="${x}" cy="${y}" rx="9" ry="6" fill="#c8a48a"/>`},
+   leaf:()=>{const[x,y]=pos(),r=rnd()*180;return`<ellipse cx="${x}" cy="${y}" rx="11" ry="5.5" transform="rotate(${r} ${x} ${y})" fill="#2e8b3e"/><path d="M${x-9} ${y}h18" transform="rotate(${r} ${x} ${y})" stroke="#1f6a2c" stroke-width="1"/>`}};
+  const order=['pot','cheese','grate','tuna','meat','ham','mush','veg','pep','onion','olive','garlic','cherry','leaf'];
+  const cnt={cheese:7,grate:14,meat:7,ham:5,mush:6,olive:8,onion:5,cherry:7,veg:5,pep:5,pot:9,garlic:10,tuna:6,leaf:6};
+  order.forEach(k=>{if(kinds.has(k))for(let i=0;i<cnt[k];i++)o+=f[k]()});
+  if(/orégano|pimienta/i.test(all.join(' ')))for(let i=0;i<30;i++){const[x,y]=pos();o+=`<circle cx="${x}" cy="${y}" r="1.4" fill="#3b3a2a"/>`}
+  return `<svg viewBox="0 0 240 240" aria-hidden="true">${o}</svg>`;
+}
+const FL=[['todas','Todas'],['roja','Rossa · con tomate'],['blanca','Bianca · sin tomate']];
+let cur=-1;
+function flt(){$('#flt').innerHTML=FL.map(([f,t])=>`<button data-fl="${f}" aria-pressed="${S.flt===f}">${t}</button>`).join('')}
+function show(i){
+  const p=PZ[i],[n,t,b,a,d]=p;
+  $('#pz').innerHTML=`<div class="top ${t==='roja'?'':'bianca'}"><span class="ty">${t==='roja'?'Rossa':'Bianca'}</span>${pizzaSVG(p,i*37)}</div>
+  <div class="body"><h2>${esc(n)}</h2><p class="desc">${esc(d)}</p>
+  <ul>${b.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+  ${a.length?`<div class="after"><p class="kick">Al sacarla del horno</p><ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}</div>`;
+}
+function pick(){
+  const list=PZ.map((p,i)=>i).filter(i=>S.flt==='todas'||PZ[i][1]===S.flt);
+  let i;do{i=list[Math.floor(Math.random()*list.length)]}while(list.length>1&&i===cur);
+  cur=i;show(i);
+}
+$('#flt').addEventListener('click',e=>{const b=e.target.closest('[data-fl]');if(!b)return;S.flt=b.dataset.fl;flt();if(S.flt!=='todas'&&PZ[cur][1]!==S.flt)pick();save()});
+$('#again').addEventListener('click',pick);
+
+/* ---------- Pestañas (sin recargar) ---------- */
+const HEAD={masa:['Calcula tu masa','Ingredientes exactos para tu bandeja o tus pizzas.'],montaje:['Montaje','De los ingredientes a la bola, paso a paso.'],reposo:['Reposo','Calcula cuándo empezar para comer a tu hora.'],horno:['Horneado','Placa de acero Chef Pomodoro 35,6 × 30,5 cm.'],ideas:['¿Qué pizza hacemos?','Una sugerencia napolitana para hoy.']};
+function tab(t){
+  if(!HEAD[t])t='masa';S.tab=t;
+  Object.keys(HEAD).forEach(x=>$('#'+x).classList.toggle('on',x===t));
+  document.querySelectorAll('#nav button').forEach(b=>{if(b.dataset.t===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  $('#ttl').textContent=HEAD[t][0];$('#sub').textContent=HEAD[t][1];
+  window.scrollTo(0,0);save();
+}
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)tab(b.dataset.t)});
+
+dims();calc();plan();bake();flt();pick();tab(S.tab);
+}
+</script>
+</body>
+</html>
